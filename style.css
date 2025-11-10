@@ -1,0 +1,1590 @@
+/* =========================================================
+    NUEVA ESTÉTICA: TEENAGE ENGINEERING (VERSIÓN LIMPIA + AJUSTES)
+    Inspirado en OP-1, KO-II, TX-6.
+    CSS escrito desde cero para TU HTML.
+========================================================= */
+
+/* ---------------------------------- */
+/* 1. PALETA Y CONFIGURACIÓN GENERAL
+/* ---------------------------------- */
+:root {
+    /* Paleta de colores TE */
+    --te-white: #f5f5f5;      /* Chasis principal (blanco hueso) */
+    --te-gray-light: #e0e0e0; /* Paneles interiores, botones ghost */
+    --te-gray-mid: #b0b0b0;   /* Pista de slider */
+    --te-black: #1a1a1a;      /* Tinta, bordes, botones */
+    --te-orange: #FC6B01;     /* Perillas, acentos principales */
+    --te-blue: #00a3ff;       /* Acentos (LEDs, activo) */
+    --te-red: #ff5050;        /* Rojo para Mute/Error */
+    --te-green: #47b275;      /* Verde para OK/Play */
+    --te-oled: #111111;       /* Fondo de pantalla */
+    --te-pixel: #ffffff;      /* Texto de pantalla */
+    
+    /* Variables funcionales (para tu JS) */
+    --ok: var(--te-green);
+    --warn: #ffc841;
+    --err: var(--te-red);
+
+    /* Sobrescribir paleta original (por si acaso) */
+    --bg1: var(--te-white); --bg2: var(--te-gray-light);
+    --panel: var(--te-gray-light); --panel2: var(--te-gray-light);
+    --ink: var(--te-black); --muted: #555; --line: var(--te-black);
+    --edge: var(--te-black); --blue: var(--te-blue); --cyan: var(--te-blue);
+    --amber: var(--te-orange); --orang: var(--te-orange);
+}
+
+/* Reset mínimo */
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+/* Fondo y Fuente (Chasis TE) */
+html, body {
+    height: 100%;
+    margin: 0;
+    color: var(--te-black);
+    background: var(--te-gray-light); /* Fondo general de la app */
+    font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 700; /* Característica de TE */
+    text-transform: uppercase; /* Característica de TE */
+    overflow: hidden;
+    /* Transición de fondo global para suavizar el cambio al salir de la intro */
+    transition: background-color .35s ease; 
+}
+
+/* ---------------------------------- */
+/* 2. INTRODUCCIÓN CON IMAGEN DE FONDO
+/* ---------------------------------- */
+#intro {
+    position: fixed; inset: 0;
+    background: #464444;               /* gris de la intro */
+    display: grid; place-items: center;
+    z-index: 9999;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+/* Mantené tu fade */
+#intro.fade { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* Mostrar y centrar el contenido de la intro */
+.intro-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 820px;
+    padding: 20px;
+    text-align: center;
+}
+
+.intro-title {
+    margin: 0 0 0px; font-size: 100px; font-weight: 500; letter-spacing: .05em;
+}
+.intro-copy {
+    margin: 0 auto 16px; max-width: 720px; font-size: 15px; line-height: 1.6;
+    font-weight: 500; text-transform: none; /* El párrafo puede ser normal */
+}
+.intro-hint { font-size: 12px; opacity: 0.7; } 
+
+/* Flechas de Navegación (Estilo Botón TE) */
+.nav-cta, .back-cta {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%; /* Botones redondos */
+    cursor: pointer;
+    border: 2px solid var(--te-black);
+    background: var(--te-white);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 0 var(--te-black);
+    transition: transform .1s ease, box-shadow .1s ease;
+    z-index: 10000;
+}
+.nav-cta { right: 24px; }
+.back-cta { left: 24px; }
+
+.nav-cta:hover, .back-cta:hover {
+    background: var(--te-gray-light);
+}
+.nav-cta:active, .back-cta:active {
+    transform: translateY(-50%) translateY(2px);
+    box-shadow: 0 1px 0 var(--te-black);
+}
+.nav-cta svg, .back-cta svg {
+    stroke: var(--te-black);
+}
+
+/* Paginador (Estilo LED) */
+.pager { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.pager .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--te-black); opacity: .2;
+    border: 1px solid var(--te-black);
+}
+.pager .dot.active {
+    opacity: 1;
+    background: var(--te-blue);
+    box-shadow: 0 0 5px var(--te-blue);
+}
+
+/* ---------------------------------- */
+/* 3. LAYOUT PRINCIPAL DE LA APP
+/* ---------------------------------- */
+#app { 
+    display: none; 
+    height: 100%;
+    padding: 20px;
+}
+
+/* Contenedor principal (Chasis) */
+.wrap {
+    max-width: 1400px; /* Aumentar el ancho máximo para la pantalla */
+    margin: 0 auto; 
+    padding: 16px; 
+    position: relative;
+    background: var(--te-white);
+    border: 2px solid var(--te-black);
+    border-radius: 12px; /* Bordes suaves */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    height: 100%; /* Ajustado para llenar #app */
+    display: flex;
+    flex-direction: column;
+}
+.wrap::before { content: none; } /* Ocultar glow original */
+
+/* Cabecera */
+.head { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 12px; 
+    gap: 10px; 
+    flex-shrink: 0; /* No encoger */
+}
+.brand { font-weight: 900; letter-spacing: .20em; font-size: 14px; }
+.badge {
+    /* MODIFICACIÓN: Ocultar badge */
+    display: none !important; 
+}
+
+/* Grid principal */
+.row {
+    /* Ajustar las proporciones para dar más espacio al centro */
+    grid-template-columns: minmax(250px, 280px) 1.5fr minmax(320px, 380px); /* El 1.5fr hace el centro más grande */
+    display: grid;
+    gap: 12px; 
+    align-items: stretch; /* Estirar paneles */
+    flex-grow: 1; /* Ocupar espacio restante */
+    min-height: 0; /* Clave para que el scroll funcione */
+}
+
+/* Paneles (Planos, bordes suaves) */
+.panel {
+    height: 100%; /* Llenar la celda del grid */
+    padding: 12px; 
+    border: none; 
+    border-radius: 8px;
+    background: var(--te-gray-light);
+    box-shadow: none;
+    position: relative;
+    overflow: hidden; /* Ocultar desbordamiento */
+    display: flex;
+    flex-direction: column;
+}
+.panel::before, .panel::after { content: none; } /* Ocultar tornillos */
+.rightCol { 
+    overflow-y: auto; /* Permitir scroll en la columna de pistas */
+    overflow-x: hidden;
+}
+
+/* Rótulos y Títulos (Estilo TE) */
+.panel h3,
+.kblock .title,
+.stack h4,
+.kval,
+.small,
+.tmark,
+.tag {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    position: relative;
+    z-index: 2;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--te-black) !important;
+    font-weight: 700;
+    font-size: 10px; /* Tipografía pequeña de hardware */
+    letter-spacing: 0.07em;
+    flex-shrink: 0; /* No encoger títulos */
+}
+.panel h3 {
+    margin: 0 0 10px; font-size: 12px; font-weight: 900;
+    padding-bottom: 6px !important;
+}
+.panel h3::after {
+    content: ""; display: block; height: 2px; margin-top: 6px;
+    background: var(--te-black);
+    width: 100%;
+}
+
+/* ---------------------------------- */
+/* 4. COMPONENTES DE CONTROL
+/* ---------------------------------- */
+
+/* Sub-paneles (K-Block, Stack, Screen) */
+.kblock, .stack {
+    position: relative; 
+    border: 2px solid var(--te-black); 
+    border-radius: 6px;
+    background: var(--te-white);
+    box-shadow: none;
+    /* Aumentar el padding para hacer el bloque más grande */
+    padding: 15px; 
+    margin-bottom: 10px;
+    flex-shrink: 0; /* Evitar que se encojan */
+}
+.screenWrap {
+    background: var(--te-gray-light); 
+    border: none;
+    flex-grow: 1; /* Ocupar espacio */
+    min-height: 0;
+}
+.kblock::before, .stack::before, .screenWrap::before { content: none; } /* Ocultar marco interior */
+
+/* Chips de Sector (Botones TE) */
+.secgrid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; position: relative; z-index: 2; }
+.sector {
+    font-size: 11px; padding: 8px 10px; border-radius: 6px; cursor: pointer;
+    border: 2px solid var(--te-black);
+    color: var(--te-black); background: var(--te-white);
+    box-shadow: 0 3px 0 var(--te-black);
+    transition: transform .1s ease, box-shadow .1s ease;
+}
+.sector .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--te-orange);
+    display: inline-block; margin-left: 6px;
+    box-shadow: none;
+}
+.sector:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--te-black);
+}
+.sector.active {
+    background: var(--te-blue);
+    color: var(--te-white);
+    box-shadow: 0 3px 0 var(--te-black); /* Mantener sombra */
+}
+.sector.active .dot { background: var(--te-white); }
+
+/* Perillas (Knobs) Estilo TE */
+.hw-vertical { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.kblock .title {
+    font-size: 11px; text-align: center;
+    margin-bottom: 8px; letter-spacing: .1em; font-weight: 900;
+}
+.knob {
+    --rot: -135deg; /* El JS usa esto */
+    /* MODIFICACIÓN: Perillas más grandes */
+    width: 70px; height: 70px; 
+    border-radius: 50%;
+    margin: 0 auto 8px; /* Ajustar margen */
+    position: relative; cursor: grab; touch-action: none;
+    filter: none;
+    background: var(--te-orange);
+    border: 2px solid var(--te-black);
+    box-shadow: 0 3px 0 var(--te-black);
+}
+.knob:active { cursor: grabbing; transform: translateY(2px); box-shadow: 0 1px 0 var(--te-black); }
+.knob::after { content: none; } /* Ocultar glow original */
+.knob .ring { display: none; } /* Ocultar anillo original */
+.knob .face {
+    /* Este elemento es girado por tu JS */
+    position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
+    background: transparent;
+    border: none; box-shadow: none;
+    transform: rotate(var(--rot));
+    transition: none; /* JS maneja la transición */
+}
+.knob .mark {
+    /* Este es el punto indicador de TE */
+    width: 8px; height: 8px; border-radius: 50%; /* Más grande */
+    background: var(--te-black);
+    box-shadow: none;
+    /* MODIFICACIÓN: Ajustar posición del punto para perilla más grande */
+    margin-top: -28px; 
+    border: 2px solid var(--te-white);
+}
+.kval {
+    text-align: center; font-size: 13px; /* Más grande */
+    font-weight: 700; letter-spacing: .1em;
+    font-family: 'Roboto Mono', 'Consolas', 'Menlo', monospace; /* Fuente mono para valores */
+}
+
+/* Pantalla (OLED) */
+.screen {
+    flex: 1; border: 2px solid var(--te-black); border-radius: 4px;
+    background: var(--te-oled); /* DEBERÍA SER GRIS PARA VER DROP */
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+    position: relative;
+    /* MODIFICACIÓN: Pantalla más alta (más larga) */
+    min-height: 400px; 
+}
+
+/* Corrección de fondo para que se vea que funciona el Drop */
+#drop.screen {
+    background: var(--te-gray-mid); 
+}
+
+.screen::before, .screen::after { content: none; } /* Ocultar glows */
+.gridOverlay { display: none !important; } /* Ocultar permanentemente */
+
+/* MODIFICACIÓN CLAVE: Arreglo para Drag & Drop */
+video { 
+    position: absolute; 
+    top: 0;             
+    left: 0;            
+    width: 100%; 
+    height: 100%; 
+    display: block; 
+    object-fit: cover; 
+    pointer-events: none; /* IMPORTANTE: Permite que el 'drop' llegue al div#drop */
+}
+.hint {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; /* IMPORTANTE: Permite que el 'drop' llegue al div#drop */
+    color: var(--te-pixel);
+    font-size: 14px; opacity: 1; text-align: center; padding: 18px;
+    text-shadow: 0 0 3px var(--te-pixel);
+    font-family: 'Roboto Mono', 'monospace';
+    letter-spacing: .1em;
+    line-height: 1.5;
+}
+
+/* Controles (Botones TE) */
+.screenBar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; position: relative; z-index: 2; }
+.btn3d {
+    height: 32px; min-width: 32px; border-radius: 6px; padding: 0 10px;
+    border: 2px solid var(--te-black);
+    background: var(--te-gray-light);
+    color: var(--te-black); display: inline-flex; gap: 6px; align-items: center; justify-content: center;
+    box-shadow: 0 3px 0 var(--te-black);
+    cursor: pointer;
+    transition: transform .1s ease, box-shadow .1s ease;
+    font-size: 11px; font-weight: 700; letter-spacing: .05em;
+}
+.btn3d.ghost { background: var(--te-white); }
+.btn3d:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--te-black);
+}
+
+/* Colores específicos de botones */
+#play { background: var(--te-green); color: var(--te-white); }
+#play.active { background: var(--te-red); } /* Estado "Pause" */
+#slow, #fast { background: var(--te-blue); color: var(--te-white); }
+#tempo {
+    background: var(--te-white); color: var(--te-blue);
+    border-color: var(--te-blue);
+    box-shadow: 0 3px 0 var(--te-blue);
+    font-family: 'Roboto Mono', 'monospace';
+}
+#muteAll {
+    /* Sobrescribir el estilo inline original */
+    background: var(--te-white) !important;
+    color: var(--te-red) !important;
+    border-color: var(--te-red) !important;
+    box-shadow: 0 3px 0 var(--te-red) !important;
+}
+#muteAll:active {
+    box-shadow: 0 1px 0 var(--te-red) !important;
+}
+/* MODIFICACIÓN: Ocultar botón Grid */
+#grid {
+    display: none !important;
+}
+
+
+/* Sliders (Estilo Fader TE - Horizontal) */
+.timeline { display: flex; align-items: center; gap: 8px; margin-top: 10px; position: relative; z-index: 2; }
+.tmark { font-size: 11px; }
+
+.scrub, .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px; /* Alto total de la pista */
+    background: transparent; /* El fondo lo da el ::before */
+    position: relative;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+    margin: 5px 0;
+}
+
+/* Pista del slider (track) */
+.scrub::before, .slider::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 6px;
+    background: var(--te-gray-light);
+    border: 2px solid var(--te-black);
+    border-radius: 3px;
+}
+
+/* Thumb (manejador) */
+.scrub::-webkit-slider-thumb,
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 24px; /* Más alto que la pista */
+    background: var(--te-black);
+    border-radius: 3px;
+    border: 2px solid var(--te-black);
+    box-shadow: 0 2px 0 var(--te-black);
+    margin-top: 0px; /* Centrado vertical (ajustado) */
+    position: relative;
+    z-index: 2;
+}
+
+/* Acento naranja para los thumbs de pista */
+.slider::-webkit-slider-thumb {
+    background: var(--te-orange);
+}
+/* Acento azul para el scrubber principal */
+#scrub::-webkit-slider-thumb {
+    background: var(--te-blue);
+}
+
+/* Switch (Estilo TE) */
+.switch { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.small { font-size: 11px; }
+.sw {
+    width: 38px; height: 20px; border-radius: 10px;
+    border: 2px solid var(--te-black);
+    position: relative; cursor: pointer;
+    background: var(--te-gray-mid);
+    box-shadow: 0 2px 0 var(--te-black);
+    transition: transform .1s, box-shadow .1s;
+}
+.sw:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--te-black); }
+.sw input { display: none; }
+.sw span {
+    position: absolute; top: 2px; left: 2px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--te-black);
+    border: none;
+    box-shadow: none;
+    transition: left .1s ease;
+}
+.sw::after { display: none; } /* Ocultar LED original */
+.sw input:checked + span {
+    left: 20px;
+    background: var(--te-blue);
+}
+
+/* VU */
+.vu {
+    height: 6px; background: var(--te-gray-light);
+    border: 2px solid var(--te-black);
+    border-radius: 2px; overflow: hidden; width: 60px;
+}
+.vu > span {
+    display: block; height: 100%; width: 16%;
+    background: var(--te-blue); /* Color de nivel simple */
+    transition: .1s;
+}
+
+/* Scroll derecho */
+.rightCol::-webkit-scrollbar { width: 10px; }
+.rightCol::-webkit-scrollbar-track { background: var(--te-gray-light); }
+.rightCol::-webkit-scrollbar-thumb {
+    background: var(--te-black);
+    border-radius: 4px;
+    border: 2px solid var(--te-gray-light);
+}
+
+/* Ajustes finales de layout responsive */
+@media (max-width: 1100px) {
+    .wrap { 
+        height: auto; 
+        margin: 10px; 
+        padding: 10px; 
+        min-height: 0;
+    }
+    .row { 
+        grid-template-columns: 1fr; 
+        height: auto; 
+    }
+    .rightCol { 
+        max-height: 50vh; /* Un poco más de espacio en móvil */
+        min-height: 300px;
+    }
+    .nav-cta, .back-cta { display: none; } /* Ocultar flechas en móvil */
+    .screenBar { justify-content: center; } /* Centrar botones */
+}
+/* =========================
+   Cola de videos (UI TE)
+   ========================= */
+/* =========================
+   Cola de videos como bloque independiente
+   ========================= */
+.queue-block{
+  padding: 15px;
+  background: var(--te-white);
+  border: 2px solid var(--te-black);
+  border-radius: 6px;
+  margin-top: 10px;
+  box-shadow: none;
+}
+
+.queue-block .title{
+  font-size: 11px;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: .1em;
+  font-weight: 900;
+}
+
+/* Cuadrado interior */
+.queue-square{
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--te-gray-light);
+  border: 2px solid var(--te-black);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.25);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+/* Grilla interna 3×3 */
+.queue-grid{
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.queue-grid .slot{
+  border: 2px solid var(--te-black);
+  border-radius: 4px;
+  background: var(--te-white);
+  display: grid;
+  place-items: center;
+  font-family: 'Roboto Mono','monospace';
+  font-size: 12px;
+  letter-spacing: .05em;
+  box-shadow: 0 2px 0 var(--te-black);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+
+.queue-grid .slot.empty span{ opacity: .45; }
+.queue-grid .slot:active{ transform: translateY(2px); box-shadow: 0 1px 0 var(--te-black); }
+
+.queue-hint{
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  right: 8px;
+  text-align: center;
+  font-family: 'Roboto Mono','monospace';
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--te-black);
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* Mantiene la proporción en pantallas más chicas */
+@media (max-width: 1100px){
+  .queue-square{ max-height: 180px; }
+}
+/* ===== Compactar vertical en "PISTAS POR SECTOR" ===== */
+
+/* El contenedor tiene ambas: class="row2" e id="tracks" */
+#tracks {
+  gap: 6px;            /* si es flex/grid, reduce el gap */
+  row-gap: 6px;        /* por las dudas sea grid */
+}
+
+/* Reduce padding/márgenes de cada bloque que el JS renderice */
+#tracks > * {
+  margin-top: 6px !important;
+  margin-bottom: 6px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+/* Títulos/labels de cada pista: menos alto de línea y márgenes */
+#tracks h4,
+#tracks .title,
+#tracks .label,
+#tracks .small {
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  line-height: 1.05 !important;
+}
+
+/* Si las pistas usan "stack" como cajita: achicamos un toque */
+#tracks .stack {
+  padding: 10px !important;
+  margin-bottom: px !important;
+}
+
+/* Controles comunes dentro de cada pista: menos respiro vertical */
+#tracks .switch { margin: 2px 0 !important; }
+#tracks .slider { margin: 4px 0 !important; }/* ===== Solo los nombres de pista (AUTO, MOTOS/BICIS, PERSONAS, CAMIONES) ===== */
+
+/* Detecta los títulos principales dentro de cada bloque de pista */
+#tracks .stack > h4,
+#tracks .stack > .title {
+  font-size: 14px !important;   /* un toque más grande */
+  font-weight: 900 !important;  /* negrita */
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--te-black);
+  margin-bottom: 4px !important;  /* menos espacio */
+  margin-top: 0 !important;
+  line-height: 1.1;
+}
+
+/* Compacta el bloque pero no altera los controles internos */
+#tracks .stack {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 6px !important;
+}
+/* ===== Solo los nombres de pista (AUTO, MOTOS/BICIS, PERSONAS, CAMIONES) ===== */
+
+/* Detecta los títulos principales dentro de cada bloque de pista */
+#tracks .stack > h4,
+#tracks .stack > .title {
+  font-size: 14px !important;   /* un toque más grande */
+  font-weight: 900 !important;  /* negrita */
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--te-black);
+  margin-bottom: 4px !important;  /* menos espacio */
+  margin-top: 0 !important;
+  line-height: 1.1;
+}
+
+/* Compacta el bloque pero no altera los controles internos */
+#tracks .stack {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 6px !important;
+}
+/* =========================================================
+   SISTEMA TIPOGRÁFICO — ROBOTO MONO (JERARQUÍA TE-LAB)
+   ========================================================= */
+
+/* Fuente única */
+body, html, .panel, .kblock, .stack, .screenWrap {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 400; /* base regular */
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--te-black);
+}
+
+/* ===== Jerarquía general ===== */
+
+/* Títulos principales (como H3 de paneles: SECTORES, PANTALLA, PISTAS) */
+.panel h3 {
+  font-weight: 900;         /* bien bold */
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Subtítulos o títulos dentro de bloques (ej: VOLUMEN, TRANSICIÓN, COLA DE VIDEOS) */
+.kblock .title,
+.stack > h4,
+.stack > .title {
+  font-weight: 700;         /* negrita media */
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Etiquetas pequeñas o auxiliares (ej: .tag, .small, .tmark) */
+.small,
+.tmark,
+.tag,
+.badge {
+  font-weight: 300;         /* light */
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Valores numéricos o técnicos (como .kval, sliders, tempo) */
+.kval,
+#tempo,
+#tracks .value,
+#tracks .slider-value {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 500;         /* regular medio */
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;     /* numérico, sin mayúsculas */
+}
+
+/* Textos dentro de botones */
+.btn3d {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Textos dentro de chips o sectores (Avenida Corrientes, etc.) */
+.sector {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+/* Títulos de pista (AUTO, MOTOS/BICIS, PERSONAS, CAMIONES) */
+#tracks .stack > h4,
+#tracks .stack > .title {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+/* Texto informativo o mensajes (hint, placeholders) */
+.hint {
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 300;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* Ajuste global para evitar saturación visual */
+* {
+  font-variation-settings: "wght" 400;
+}
+/* ===== Ajuste de largo para botones de encendido en PISTAS POR SECTOR ===== */
+
+/* Switch general (también se aplica dentro de tracks) */
+#tracks .sw {
+  width: 80px !important;   /* antes 38px */
+  height: 22px !important;
+}
+
+/* Ajuste del círculo interno para que mantenga la proporción */
+#tracks .sw span {
+  width: 14px !important;
+  height: 14px !important;
+  top: 3px !important;
+  left: 3px !important;
+  transition: left .15s ease;
+}
+
+/* Cuando está activado, corre un poco más para la nueva longitud */
+#tracks .sw input:checked + span {
+  left: 60px !important; /* corrimiento proporcional al nuevo ancho */
+}
+/* ===== Ajuste tipográfico para labels pequeños en PISTAS POR SECTOR ===== */
+
+/* Solo etiquetas dentro de cada pista (sin afectar los títulos grandes) */
+#tracks .small,
+#tracks .label,
+#tracks .param-label,
+#tracks .stack .title:not(:first-child) {
+  font-size: 11px !important;     /* antes ~10px, sube apenas */
+  font-weight: 600 !important;    /* un poco más firme */
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--te-black);
+}
+
+/* Ajuste fino de alineación vertical */
+#tracks .small,
+#tracks .label {
+  margin-bottom: 2px !important;
+  display: inline-block;
+  line-height: 1.1;
+}
+/* ===== Fondo general oscuro para la segunda parte ===== */
+
+/* Fondo del área principal (donde está la consola) */
+#app {
+  background-color: #464444 !important;
+}
+
+/* Para que se vea uniforme detrás del chasis blanco */
+body {
+  background-color: #464444 !important;
+}
+
+/* Si querés que el área exterior del wrap (márgenes) también adopte ese tono */
+.wrap {
+  background-color: var(--te-white);
+  border-color: var(--te-black);
+}
+/* ===== Ajuste de alineación para labels en PISTAS POR SECTOR ===== */
+
+/* Mueve las palabras tipo Volumen, Pan, Filtro, Reverb un poco a la izquierda */
+#tracks .label,
+#tracks .small,
+#tracks .param-label,
+#tracks .stack .title:not(:first-child) {
+  text-align: left !important;
+  margin-left: -24px !important;  /* acercarlas levemente al borde */
+}
+
+/* Si están dentro de celdas o columnas, forzamos que no queden centradas */
+#tracks .stack {
+  align-items: flex-start !important;
+}
+
+/* En caso de que el texto esté dentro de un grid o flex-column */
+#tracks .stack > * {
+  align-self: flex-start !important;
+}
+/* ===== Desplazar títulos de pista a la derecha ===== */
+#tracks .stack > h4,
+#tracks .stack > .title:first-child {
+  margin-left: 17px !important;  /* probá 8–16px según gusto */
+}
+/* ===== Intro — Título y bloque descriptivo ===== */
+
+/* Título grande y más arriba */
+.intro-title {
+  margin: 0 0 24px;
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 500;
+  letter-spacing: .08em;
+  font-size: 96px;
+  color: var( --te-orange);
+  transform: translateY(-60px); /* lo sube visualmente */
+}
+
+/* Botón grande tipo bloque con varias líneas */
+.intro-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 48px;
+  width: 80%;
+  max-width: 900px;
+  min-height: 280px; /* alto para “llenar” el espacio */
+  background: var(--te-white);
+  color: var(--te-black);
+  border-radius: 8px;
+  border: 2px solid var(--te-black);
+  box-shadow: 0 6px 0 var(--te-black);
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  text-transform: none;
+  text-align: center;
+  white-space: pre-line; /* respeta saltos de línea */
+}
+.intro-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 var(--te-black);
+}
+/* Fondo nuevo + centro absoluto */
+#intro{
+  background: #CFCFCF !important;
+  display: grid !important;
+  place-items: center !important;   /* centra horizontal y vertical */
+}/* ===== Filete negro fino para el título ===== */
+.intro-title{
+  /* mantiene tu color de relleno actual; si querés blanco: color:#fff */
+  /* color: var(--te-orange);  (ya lo tenés definido antes) */
+
+  /* Filete real en Chrome/Edge/Safari */
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+
+  /* Fallback cross-browser (simula contorno finito) */
+  text-shadow:
+    0 1px 0 #000,  0 -1px 0 #000,
+    1px 0 0 #000, -1px  0 0 #000,
+    1px 1px 0 #000, -1px 1px 0 #000,
+    1px -1px 0 #000, -1px -1px 0 #000;
+}
+/* Bloque que contiene título + extensión, centrado como unidad */
+.intro-titleGroup{
+  display: inline-block;
+  text-align: left;              /* alinea la etiqueta al borde izquierdo del título */
+}
+
+/* Etiqueta .mp4 bajo el título */
+.intro-ext{
+  display: block;
+  margin-top: -2px;
+  font-family: "Roboto Mono", monospace !important;
+  font-weight: 10;              /* finita */
+  font-size: clamp(12px, 1.8vw, 18px);
+  line-height: 1.1;
+  color: #000;
+  text-transform: none !important;     /* evita las mayúsculas globales */
+  letter-spacing: 0.02em;
+
+  /* asegura minúsculas, por si el contenedor fuerza uppercase */
+  text-transform: lowercase !important;
+
+  /* sin contorno ni sombras (el título sí lo tiene) */
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+
+/* Asegura que el contorno solo afecte al título, no a .mp4 */
+.intro-title{
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+}
+/* .mp4 un poco más arriba, más finita y un toque más grande */
+.intro-ext{
+  margin-top: -70px;                     /* la sube sutilmente */
+  font-weight: 10 !important;           /* más finita (Roboto Mono: 300 light) */
+  font-size: clamp(30px, 2.2vw, 14px);   /* un poco más grande */
+  line-height: 1.05;                     /* compacta vertical */
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0 !important;     /* sin contorno */
+  text-shadow: none !important;
+}
+/* Fondo de la segunda parte */
+#app{
+  background-color: #CFCFCF !important;
+}
+body{
+  background-color: #CFCFCF !important; /* asegura el mismo tono fuera del chasis */
+}
+/* ===== Fondo de imagen para la introducción ===== */
+#intro {
+  background-image: url("https://res.cloudinary.com/dduh6yw0n/image/upload/v1762453462/MacBook_Pro_16__-_1_tzadvh.png");
+  background-size: cover;          /* cubre toda la pantalla */
+  background-position: center;     /* centrado */
+  background-repeat: no-repeat;    /* evita repeticiones */
+  background-attachment: fixed;    /* efecto de fijado sutil */
+  display: grid !important;        /* mantiene centrado el contenido */
+  place-items: center !important;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+/* 🔸 Esto agrega la imagen detrás sin mover tu layout */
+#intro::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://res.cloudinary.com/dduh6yw0n/image/upload/v1762453462/MacBook_Pro_16__-_1_tzadvh.png")
+              center / cover no-repeat;
+  z-index: 0;
+}
+
+/* 🔸 Asegura que el contenido quede encima */
+#intro > *{
+  position: relative;
+  z-index: 1;
+}
+
+/* (Opcional) oscurecer un poco para mejorar contraste del texto */
+#intro::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 0;
+}
+/* =========================================================
+    NUEVA ESTÉTICA: TEENAGE ENGINEERING (VERSIÓN LIMPIA + AJUSTES)
+========================================================= */
+
+/* --- Paleta y reset --- */
+:root {
+    --te-white: #f5f5f5;
+    --te-gray-light: #e0e0e0;
+    --te-gray-mid: #b0b0b0;
+    --te-black: #1a1a1a;
+    --te-orange: #FC6B01;
+    --te-blue: #00a3ff;
+    --te-red: #ff5050;
+    --te-green: #47b275;
+    --te-oled: #111111;
+    --te-pixel: #ffffff;
+}
+* { box-sizing: border-box; user-select: none; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: "Inter", sans-serif;
+    color: var(--te-black);
+    background: var(--te-gray-light);
+    overflow: hidden;
+}
+
+/* ---------------------------------- */
+/* INTRODUCCIÓN */
+/* ---------------------------------- */
+#intro {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #464444;
+    z-index: 9999;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+#intro.fade { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.intro-titleGroup { display: inline-block; text-align: left; }
+.intro-title {
+    margin: 0 0 24px;
+    font-family: "Roboto Mono", monospace;
+    font-weight: 500;
+    font-size: 96px;
+    color: var(--te-orange);
+    transform: translateY(-60px);
+    -webkit-text-stroke: 3px #000;
+    paint-order: stroke fill;
+}
+.intro-ext {
+    display: block;
+    margin-top: -70px;
+    font-family: "Roboto Mono", monospace;
+    font-weight: 300;
+    font-size: clamp(30px, 2.2vw, 14px);
+    text-transform: lowercase !important;
+    color: #000;
+}
+
+/* Flechas y paginador */
+.nav-cta, .back-cta {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--te-black);
+    background: var(--te-white);
+    display: grid; place-items: center;
+    box-shadow: 0 3px 0 var(--te-black);
+    cursor: pointer;
+    transition: transform .1s ease, box-shadow .1s ease;
+    z-index: 10000;
+}
+.nav-cta { right: 24px; }
+.back-cta { left: 24px; }
+
+.pager {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 8px;
+}
+.pager .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--te-black); opacity: .2;
+    border: 1px solid var(--te-black);
+}
+.pager .dot.active {
+    opacity: 1; background: var(--te-blue);
+    box-shadow: 0 0 5px var(--te-blue);
+}
+
+/* ---------------------------------- */
+/* APP (consola) */
+/* ---------------------------------- */
+#app {
+    display: none;
+    height: 100%;
+    padding: 20px;
+    background-color: #CFCFCF !important;
+}
+body { background-color: #CFCFCF !important; }
+.wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px;
+    background: var(--te-white);
+    border: 2px solid var(--te-black);
+    border-radius: 12px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ... el resto de tus estilos originales para la app, knobs, pistas, sliders, etc ... */
+
+
+/* =========================================================
+   FONDO DE IMAGEN PARA LA INTRODUCCIÓN (FINAL)
+   ========================================================= */
+
+/* Imagen de fondo (entra completa en pantalla) */
+#intro::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("https://res.cloudinary.com/dduh6yw0n/image/upload/v1762453462/MacBook_Pro_16__-_1_tzadvh.png")
+              center / contain no-repeat;  /* ✅ contain = entra completa */
+  background-color: #000;                  /* color de fondo detrás (por si sobra espacio) */
+  z-index: 0;
+}
+
+/* Oscurecido opcional */
+#intro::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 0;
+}
+
+/* Contenido encima del fondo */
+#intro > *{
+  position: relative;
+  z-index: 1;
+}
+/* =========================================================
+   FONDO DE IMAGEN PARA LA INTRODUCCIÓN (FINAL CORREGIDO)
+   ========================================================= */
+
+/* Imagen de fondo (entra completa en pantalla) */
+#intro::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(https://res.cloudinary.com/dduh6yw0n/image/upload/v1762455368/MacBook_Pro_16__-_2_vjl2g1.png)
+              center / contain no-repeat;
+  background-color: #CFCFCF;  /* ✅ color de fondo gris claro */
+  z-index: 0;
+}
+
+/* Oscurecido opcional (podés quitarlo si no lo querés) */
+#intro::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.25);
+  z-index: 0;
+}
+
+/* Contenido encima del fondo */
+#intro > *{
+  position: relative;
+  z-index: 1;
+}
+/* Hotspot transparente que navega a la segunda parte */
+.intro-hotspot{
+  position: absolute;
+  /* Ajustá estos valores (en %) para calzar el rectángulo sobre la zona naranja */
+  /* EJEMPLO: centrado abajo — modificalos a gusto hasta que coincida perfecto */
+  top: 55%;
+  left: 50%;
+  width: 36%;
+  height: 22%;
+  transform: translateX(-50%);
+
+  background: transparent;    /* invisible */
+  border: 0;
+  cursor: pointer;
+  z-index: 2;                  /* por encima de otros elementos de la intro */
+}
+
+/* Ayuda temporal para ubicarlo: descomentar mientras lo acomodás */
+/*
+.intro-hotspot{
+  background: rgba(255,0,0,.15); 
+  outline: 2px dashed rgba(255,0,0,.5);
+}
+*/
+
+/* Accesibilidad: foco visible con teclado */
+.intro-hotspot:focus-visible{
+  outline: 3px solid rgba(255,255,255,.9);
+  outline-offset: 2px;
+}
+
+/* Oculta la flecha dentro de la intro (el botón está dentro de #intro) */
+#intro .nav-cta{ 
+  display: none !important; 
+}
+
+/* Ejemplo de ajuste en móvil (si la zona cambia de lugar/tamaño) */
+@media (max-width: 768px){
+  .intro-hotspot{
+    top: 60%;
+    width: 60%;
+    height: 24%;
+  }
+}
+/* ==== FIX: Alinear etiquetas de PISTAS POR SECTOR como antes ==== */
+#tracks .label,
+#tracks .small,
+#tracks .param-label,
+#tracks .stack .title:not(:first-child){
+  margin-left: 0 !important;         /* quita el margen negativo */
+  text-align: left !important;        /* mantiene alineación normal */
+}
+
+/* Opcional: un sangrado suave hacia la derecha (ajustá el valor si querés) */
+#tracks .stack .label,
+#tracks .stack .small,
+#tracks .stack .param-label{
+  padding-left: 8px !important;       /* probá 8–12px a gusto */
+}
+
+/* Si también se movieron los títulos grandes, sacá su corrimiento extra */
+#tracks .stack > h4,
+#tracks .stack > .title:first-child{
+  margin-left: 0 !important;
+}
+/* ==== FIX definitivo para el switch de ENC. ==== */
+/* Base (puede convivir con lo que ya tenés) */
+.sw{
+  position: relative;
+  width: 80px !important;     /* tu switch largo */
+  height: 22px !important;
+  border: 2px solid var(--te-black);
+  border-radius: 10px;
+  background: var(--te-gray-mid);
+  box-shadow: 0 2px 0 var(--te-black);
+}
+.sw input{ display: none; }    /* seguimos usando el label para el click */
+.sw span{
+  position: absolute;
+  top: 3px !important;
+  left: 3px !important;        /* posición “apagado” */
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50%;
+  background: var(--te-black);
+  transition: left .18s ease, background-color .18s ease;
+}
+
+/* POSICIÓN “encendido”: corre el knob a la derecha y pinta azul */
+.sw input:checked + span{
+  left: calc(100% - 3px - 14px) !important;  /* 100% - margen - ancho del knob */
+  background: var(--te-blue) !important;
+}
+
+/* (opcional) un verde si querés para ENC. global fuera de tracks */
+/* .sw input:checked + span { background: var(--te-green) !important; } */
+/* ==== FIX DEFINITIVO SWITCH ENC. (mueve el knob y cambia color) ==== */
+
+/* Asegura base del switch */
+label.sw{
+  position: relative;
+  display: inline-block;
+  width: 80px !important;   /* tu ancho largo */
+  height: 22px !important;
+  border: 2px solid var(--te-black);
+  border-radius: 10px;
+  background: var(--te-gray-mid);
+  box-shadow: 0 2px 0 var(--te-black);
+}
+label.sw input{ display: none; }
+
+/* Knob apagado (posición inicial) */
+label.sw > span{
+  position: absolute;
+  top: 3px !important;
+  left: 3px !important;              /* punto de partida */
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50%;
+  background: var(--te-black);
+  transition: left .2s ease, background-color .2s ease;
+}
+
+/* ✅ Knob encendido: corre a la derecha y pinta azul */
+label.sw input[type="checkbox"]:checked + span{
+  left: calc(100% - 3px - 14px) !important;  /* 100% - margen - ancho knob */
+  
+}
+
+
+
+
+
+/* ==== Anula reglas viejas que empujaban demasiado a la izquierda ==== */
+#tracks .sw input:checked + span{ left: auto !important; }       /* anula restos */
+#tracks .sw input:checked + span{ left: calc(100% - 3px - 14px) !important; } /* refuerza */
+/* ==== FIX: Alinear títulos de pista con controles (Volumen, Pan, etc.) ==== */
+
+/* Alinea el texto principal de cada pista (Autos, Camiones, etc.) */
+#tracks .stack > h4,
+#tracks .stack > .title:first-child {
+  text-align: left !important;     /* texto alineado con los labels */
+  margin-left: 0 !important;       /* elimina desplazamientos previos */
+  padding-left: 8px !important;    /* leve sangría para coincidir con labels */
+  line-height: 1.1;
+}
+
+/* Alinea las etiquetas internas (Volumen, Pan, Filtro, Reverb) */
+#tracks .label,
+#tracks .small,
+#tracks .param-label,
+#tracks .stack .title:not(:first-child) {
+  text-align: left !important;
+  margin-left: 0 !important;
+  padding-left: 8px !important;   /* misma sangría que los títulos */
+  display: block;
+}
+
+/* Garantiza que todos los bloques se organicen con el mismo inicio */
+#tracks .stack {
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+/* ==== FIX: Más espacio entre las pistas (Autos, Personas, Motos/Bicis, Camiones) ==== */
+
+/* Espaciado general entre cada bloque de pista */
+#tracks .stack {
+  margin-bottom: 14px !important;   /* antes era ~6px */
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+/* Opcional: más separación visible entre los títulos grandes */
+#tracks .stack > h4,
+#tracks .stack > .title:first-child {
+  margin-bottom: 15px !important;
+}
+/* ==== FIX: Más espacio entre botón ENCENDIDO y control de VOLUMEN ==== */
+
+#tracks .switch {
+  margin-bottom: 10px !important;  /* antes era casi pegado, ahora más aire */
+}
+
+/* Si querés también un poco más de separación vertical entre todos los controles */
+#tracks .slider {
+  margin-top: 6px !important;
+  margin-bottom: 8px !important;
+}
+/* ==== Más espacio entre ENCENDIDO y VOLUMEN ==== */
+#tracks .switch {
+  margin-bottom: 12px !important;   /* antes casi pegado */
+}
+
+/* También un poco más de espacio vertical entre sliders */
+#tracks .slider {
+  margin-top: 6px !important;
+  margin-bottom: 10px !important;
+}
+
+/* Opcional: el texto “ENC.” un poco separado del control */
+#tracks .switch .small:first-child {
+  margin-right: 6px !important;
+}
+/* === Resaltado del video actual en la cola (glow TE) === */
+.queue-grid .slot.current{
+  border-color: var(--te-blue);
+  box-shadow:
+    0 0 0 2px var(--te-blue),              /* filo externo */
+    0 0 14px rgba(0,163,255,.8),          /* glow suave */
+    inset 0 0 0 9999px rgba(0,163,255,.06); /* leve tinte interno */
+  position: relative;                      /* para los pseudo-elementos */
+}
+
+/* Anillo animado para dar “vida” */
+.queue-grid .slot.current::after{
+  content: "";
+  position: absolute;
+  inset: -4px;                              /* halo afuera del borde */
+  border: 2px solid rgba(0,163,255,.6);
+  border-radius: 6px;
+  filter: blur(2px);
+  pointer-events: none;
+  animation: glowPulse 1.6s ease-in-out infinite;
+}
+
+/* (Opcional) una barrita LED arriba a modo “activo” */
+.queue-grid .slot.current::before{
+  content: "";
+  position: absolute;
+  top: 4px; left: 50%;
+  transform: translateX(-50%);
+  width: 36%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--te-blue);
+  box-shadow: 0 0 8px var(--te-blue);
+  pointer-events: none;
+}
+
+@keyframes glowPulse{
+  0%,100% { opacity: .35; }
+  50%     { opacity: .85; }
+}
+/* Hotspot transparente que navega a la segunda parte */
+.intro-hotspot{
+  position: absolute;
+  /* Ajustá estos % para calzar exactamente la zona naranja del mockup */
+  top: 55%;
+  left: 50%;
+  width: 36%;
+  height: 22%;
+  transform: translateX(-50%);
+
+  background: transparent;   /* invisible */
+  border: 0;
+  cursor: pointer;
+  z-index: 2;                 /* por encima del resto de hijos de #intro */
+  pointer-events: auto;       /* fuerza que reciba el click */
+}
+
+/* Accesibilidad: foco con teclado */
+.intro-hotspot:focus-visible{
+  outline: 3px solid rgba(255,255,255,.9);
+  outline-offset: 2px;
+}
+
+/* Si querés ver el área mientras la ajustás, descomentá:
+.intro-hotspot{ background: rgba(255,0,0,.15); outline: 2px dashed rgba(255,0,0,.5); }
+*/
+
+/* En móvil podés afinar la zona si cambia la proporción */
+@media (max-width: 768px){
+  .intro-hotspot{
+    top: 60%;
+    width: 60%;
+    height: 24%;
+  }
+}
+/* Asegurar que los overlays NO intercepten el click */
+#intro::before,
+#intro::after{
+  pointer-events: none !important;
+}
+
+/* El hotspot debe recibir el click y quedar por encima */
+.intro-hotspot{
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+}
+/* Que los overlays visuales no intercepten el click */
+#intro::before,
+#intro::after{
+  pointer-events: none !important;
+}
+
+/* El botón puede seguir invisible, pero con prioridad */
+.intro-hotspot{
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+}
+/* Que los overlays visuales no intercepten el click */
+#intro::before,
+#intro::after{
+  pointer-events: none !important;
+}
+
+/* El botón puede seguir invisible, pero con prioridad */
+.intro-hotspot{
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+}
+/* Los overlays visuales no comen clicks */
+#intro::before, #intro::after { pointer-events: none !important; }
+
+/* Asegurar caja clickeable del botón invisible */
+.intro-hotspot{
+  display: block;            /* evita que colapse */
+  pointer-events: auto !important;
+  z-index: 99999 !important; /* bien por arriba */
+}
+#intro::before,
+#intro::after{
+  pointer-events: none !important;
+}
+
+.intro-hotspot{
+  pointer-events: auto !important;
+  z-index: 99999 !important;
+}
+.intro-hotspot {
+  background: rgba(255,0,0,.3) !important;
+  outline: 7px dashed red !important;
+}
+/* Hotspot grande: cubre toda la franja naranja */
+.intro-hotspot{
+  position: absolute;
+  /* Centro horizontal */
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  /* ⚙️ Preset desktop (imagen con contain, franja naranja abajo al centro) */
+  top: 82%;
+  width: 78%;
+  height: 24%;
+
+  background: transparent !important;  /* invisible */
+  border: 0 !important;
+  outline: none !important;
+  cursor: pointer;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+}
+
+/* Si la ventana es muy alta (la imagen queda con más “barras” laterales),
+   bajamos un poco el hotspot y lo hacemos un toque más alto */
+@media (max-aspect-ratio: 16/10){
+  .intro-hotspot{
+    top: 84%;
+    width: 82%;
+    height: 26%;
+  }
+}
+
+/* Si la ventana es muy ancha (se aplasta verticalmente),
+   subimos un poquito y lo hacemos un poco más bajo */
+@media (min-aspect-ratio: 16/9){
+  .intro-hotspot{
+    top: 80%;
+    width: 74%;
+    height: 22%;
+  }
+}
+.intro-hotspot{ background: rgba(255,0,0,.15) !important; outline: 2px dashed red !important; }
+/* ================== HOTSPOT FULL-SCREEN RELATIVO A LA VENTANA ================== */
+#intro .intro-hotspot{
+  position: fixed !important;          /* <- clave: relativo al viewport */
+  left: 50vw !important;
+  top: 83vh !important;                /* ajustá 80–86 si hace falta */
+  transform: translate(-50%, -50%) !important;
+
+  width: 80vw !important;              /* ancho de la franja naranja */
+  height: 76vh !important;             /* alto de la franja naranja */
+
+  background: transparent !important;  /* invisible */
+  border: 0 !important;
+  outline: none !important;
+  cursor: pointer;
+  z-index: 100000 !important;
+  pointer-events: auto !important;
+}
+
+/* Asegurar que la imagen/oscurecido NO tapen el click */
+#intro::before,
+#intro::after{
+  pointer-events: none !important;
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+<head>
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+
+<!-- Fuentes -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+
+<!-- CSS externo -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ========== INTRO ========== -->
+<section id="intro" role="dialog" aria-label="Introducción">
+
+<div class="intro-titleGroup">
+
+  <!-- Hotspot transparente sobre la zona naranja (play/pause) -->
+
+<button id="goHotspot" class="intro-hotspot" aria-label="Entrar a la consola"
+onclick="document.getElementById('intro').classList.add('fade'); document.getElementById('app').style.display='block';">
+</button>
+
+
+ 
+
+  <!-- Flecha adelante -->
+  <button id="goApp" class="nav-cta" title="Ir a la consola (→)" aria-label="Ir a la consola" type="button">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <div class="pager" aria-hidden="true"><span class="dot active"></span><span class="dot"></span></div>
+</section>
+
+<!-- ========== APP (Consola DJ) ========== -->
+<div id="app">
+  <div class="wrap">
+    <div class="head">
+      <div class="brand">SUENA MICROCENTRO</div>
+      <span class="badge">Soltá un video sobre la pantalla</span>
+    </div>
+
+    <div class="row">
+      <!-- Columna izquierda: controles en una fila -->
+      <div class="panel">
+        <h3>CONTROLES</h3>
+
+        <div class="hw-vertical">
+          <!-- Bloque VOLUMEN -->
+          <div class="kblock">
+            <div class="title">VOLUMEN</div>
+            <div class="knob" data-map="master" title="Arrastrá arriba/abajo">
+              <div class="ring"></div>
+              <div class="face"><div class="mark"></div></div>
+            </div>
+            <div class="kval" id="k-master">0.85</div>
+          </div>
+
+          <!-- Bloque TRANSICIÓN -->
+          <div class="kblock">
+            <div class="title">TRANSICIÓN</div>
+            <div class="knob" data-map="cross" title="Arrastrá arriba/abajo">
+              <div class="ring"></div>
+              <div class="face"><div class="mark"></div></div>
+            </div>
+            <div class="kval" id="k-cross">0.50</div>
+          </div>
+
+          <!-- Bloque COLA DE VIDEOS -->
+          <div class="kblock queue-block">
+            <div class="title">COLA DE VIDEOS</div>
+            <div class="queue-square" aria-label="Cola de videos (placeholder)">
+              <ul class="queue-grid" id="videoQueue">
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+                <li class="slot empty"><span>+</span></li>
+              </ul>
+              
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pantalla central -->
+      <div class="panel screenWrap">
+        <h3 id="sectorTitle">PANTALLA — SECTOR ACTIVO</h3>
+
+        <!-- Barra horizontal de sectores arriba de la pantalla -->
+        <div class="sector-bar">
+          <div class="secgrid secgrid-row" id="sectors"></div>
+        </div>
+
+        <div id="gridOverlay" class="gridOverlay"></div>
+
+        <!-- Contenedor de Drop -->
+        <div id="drop" class="screen">
+          <video id="vid" muted loop playsinline></video>
+          <div id="hint" class="hint">SOLTÁ TU VIDEO ACÁ (MP4 / WEBM)</div>
+        </div>
+
+        <div class="screenBar">
+          <button id="play" class="btn3d" title="Reproducir / Pausar">▶︎ PLAY</button>
+          <button id="jogB" class="btn3d ghost" title="Retroceder 1s">⟲ –1S</button>
+          <button id="jogF" class="btn3d ghost" title="Avanzar 1s">+1S ⟳</button>
+
+          <button id="slow" class="btn3d ghost" title="Más lento">– VEL</button>
+          <span class="tag" id="tempo" title="Velocidad">1.0×</span>
+          <button id="fast" class="btn3d ghost" title="Más rápido">+ VEL</button>
+
+          <button id="grid" class="btn3d ghost" title="Mostrar grilla">GRID</button>
+          <button id="full" class="btn3d ghost" title="Pantalla completa">FULL</button>
+          <button id="muteAll" class="btn3d" title="Silenciar todas">MUTE</button>
+        </div>
+
+        <div class="timeline">
+          <span class="tmark" id="tA">A</span>
+          <input id="scrub" class="scrub" type="range" min="0" max="1000" value="0">
+          <span class="tmark" id="tB">B</span>
+        </div>
+
+        <div class="export">
+          <button id="saveJSON" class="btn3d">⬇ DESCARGAR SINFONÍA</button>
+        </div>
+      </div>
+
+      <!-- Pistas -->
+      <div class="panel rightCol">
+        <h3>PISTAS POR SECTOR</h3>
+        <div class="row2" id="tracks"></div>
+      </div>
+    </div>
+
+    <!-- Flecha VOLVER (segunda parte) -->
+    <button id="goIntro" class="back-cta" title="Volver (←)" aria-label="Volver a la introducción" type="button">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+
+  </div>
+</div>
+
+<!-- JS externo -->
+<script src="script.js"></script>
+</body>
+</html>
